@@ -33,7 +33,7 @@ class _FakeLLM(BaseHTTPRequestHandler):
         # Test hooks: a prompt of "STATUS:<code>" answers with that HTTP code
         # (unless the code is 200, which answers with a non-JSON body).
         if content.startswith("STATUS:"):
-            code = int(content.split(":", 1)[1])
+            code = int(content[7:].split(maxsplit=1)[0])
             out = b"this is not json" if code == 200 else b'{"error":"boom"}'
             self.send_response(code)
             self.send_header("Content-Type", "text/html" if code == 200 else "application/json")
@@ -327,7 +327,7 @@ def test_run_map_failure_drains_and_caches_successes(tmp_path, llm_server):
     recs = [
         {"id": "a", "text": "story a"},
         {"id": "b", "text": "story b"},
-        {"id": "bad", "text": "STATUS:503 story that fails"},
+        {"id": "bad", "text": "STATUS:503"},
         {"id": "c", "text": "story c"},
     ]
     c = _client(llm_server, max_retries=0)

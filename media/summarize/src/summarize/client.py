@@ -42,7 +42,10 @@ def _model_ids(body: object, host: str) -> list:
     """Extract model ids from a /v1/models body, normalizing bad shapes."""
     if not isinstance(body, dict) or not isinstance(body.get("data"), list):
         raise LLMError(f"{host} /v1/models response is malformed")
-    return [m.get("id") for m in body["data"] if isinstance(m, dict)]
+    for m in body["data"]:
+        if not isinstance(m, dict) or not isinstance(m.get("id"), str) or not m["id"]:
+            raise LLMError(f"{host} /v1/models response is malformed")
+    return [m["id"] for m in body["data"]]
 
 
 class ChatClient:
@@ -91,7 +94,10 @@ class ChatClient:
             detail = exc.read()[:200].decode("utf-8", "ignore")
             raise LLMError(f"{self.host} returned {exc.code}: {detail}") from exc
         except OSError:
-            body = self._curl("GET", f"{self.host}/v1/models", None, headers)
+            try:
+                body = self._curl("GET", f"{self.host}/v1/models", None, headers)
+            except _CurlHTTPError as exc:
+                raise LLMError(str(exc)) from exc
             return _model_ids(body, self.host)
 
     def chat(self, system: str, user: str, *, temperature: float = 0.2) -> str:

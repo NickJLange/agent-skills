@@ -7,7 +7,7 @@ the run to one calendar month when records carry a date field.
 
 Outputs (in the out dir):
 - summaries.jsonl  one line per record: {id, text_sha, model, prompt_sha, summary, ...}
-- reduce-L-K.txt   intermediate fold results (level L, batch K)
+- reduce-<fingerprint>-L-K.txt   intermediate fold results (level L, batch K)
 - digest.md        the final monthly digest
 - report.json      run report {items, summarized, cached, model, ...}
 """
